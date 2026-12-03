@@ -1,0 +1,9 @@
+node_modules/
+dist/
+public/wasm/
+src/private/
+public/private/
+.env
+.env.*
+.DS_Store
+public/legal/
