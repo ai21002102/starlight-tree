@@ -197,6 +197,44 @@ export class InteractionManager {
   }
 
   /** 手勢換盤：捏的位置落在哪顆箭頭上（+1 下一盤、-1 上一盤、0 都不是）。箭頭周圍多給 16px。 */
+  /** 手勢游標底下有沒有看得見的網頁按鈕（右上那排、背景選單、賀卡的按鈕）。 */
+  _hitTestDomButton(nx, ny) {
+    const px = nx * window.innerWidth;
+    const py = ny * window.innerHeight;
+    const pad = 8;
+    const list = document.querySelectorAll(
+      '.top-actions button, #backdrop-panel.is-open button, #card-view.is-open[data-stage="message"] button, #card-modal.is-open button'
+    );
+    for (const el of list) {
+      if (el.disabled || el.hidden) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && px >= r.left - pad && px <= r.right + pad && py >= r.top - pad && py <= r.bottom + pad) return el;
+    }
+    return null;
+  }
+
+  /** 游標移到按鈕上就亮框；捏下去就按。回傳 true＝這次捏被按鈕吃掉了。 */
+  _handleDomButtons(nx, ny, pinchJustStarted) {
+    const el = this.activeDrag ? null : this._hitTestDomButton(nx, ny);
+    if (this._hoverBtn && this._hoverBtn !== el) this._hoverBtn.classList.remove('hand-hover');
+    this._hoverBtn = el;
+    clearTimeout(this._hoverBtnTimer);
+    if (!el) return false;
+    el.classList.add('hand-hover');
+    this._hoverBtnTimer = setTimeout(() => el.classList.remove('hand-hover'), 500);      // 手離開鏡頭時框不會卡著
+    if (!pinchJustStarted) return false;
+    const now = performance.now();
+    if (now - (this._domPressAt || 0) < 600) return true;      // 一次捏只按一下
+    this._domPressAt = now;
+    if (el.id === 'photo-btn' || el.id === 'backdrop-own') {
+      // 瀏覽器規定：選檔案的視窗只有真的點擊（滑鼠、觸控、鍵盤）才打得開，手勢叫不出來
+      this._showHint('選檔案要用滑鼠或手指點一下（瀏覽器的規定，手勢打不開）', 3200);
+      return true;
+    }
+    el.click();
+    return true;
+  }
+
   _hitTestTrayArrows(nx, ny) {
     const px = nx * window.innerWidth;
     const py = ny * window.innerHeight;
@@ -667,6 +705,55 @@ export class InteractionManager {
     this._showHint('已清除所有裝飾與仙子粉', 1500);
   }
 
+  /** 賀卡用：把樹上每個裝飾的種類、顏色、位置交出去（位置是相對於樹的，樹轉了也不變）。 */
+  exportOrnaments() {
+    return this.placedOrnaments.map((orn) => ({
+      type: orn.userData.type,
+      colorDef: { ...orn.userData.colorDef },
+      p: orn.position.toArray(),
+      q: orn.quaternion.toArray(),
+      s: orn.userData.baseScale || 1,
+      top: !!orn.userData.isTreeTop,
+    }));
+  }
+
+  /** 賀卡用：照清單把裝飾掛回樹上，一個一個跳出來。回傳實際掛上的數量。 */
+  importOrnaments(list, staggerMs = 140) {
+    let n = 0;
+    for (const item of list) {
+      const mesh = createOrnamentMesh(item.type, item.colorDef, { isPreview: false, includeHitProxy: true, scale: 1.0 });
+      mesh.userData.baseScale = item.s;
+      mesh.userData.isTreeTop = item.top;
+      mesh.position.fromArray(item.p);
+      mesh.quaternion.fromArray(item.q);
+      mesh.scale.setScalar(0.0001);
+      mesh.visible = false;
+      this.tree.ornamentContainer.add(mesh);
+      const reveal = () => {
+        if (!mesh.parent) return;            // 這段時間被清掉了
+        mesh.visible = true;
+        mesh.userData.popProgress = 0;
+        this.placedOrnaments.push(mesh);
+      };
+      if (staggerMs > 0) setTimeout(reveal, n * staggerMs); else reveal();
+      n++;
+    }
+    return n;
+  }
+
+  /** 賀卡用：不用拉，讓星光自己聚成樹。 */
+  autoBloom() {
+    if (this.phase !== 'INTRO_SCATTERED') return false;
+    this.phase = 'INTRO_FORMING';
+    this.introFormElapsed = 0;
+    this.introReleaseLift = 1.0;
+    this.tree.setReleaseBoost(1.0);
+    this.introSource = null;
+    this.introHandId = null;
+    this._syncHUD();
+    return true;
+  }
+
   replayIntro() {
     this.clearOrnaments();
     this.phase = 'INTRO_SCATTERED';
@@ -933,6 +1020,7 @@ export class InteractionManager {
     }
 
     // Continuous rainbow spectrum bar dragging with hand pinch
+    if (this._handleDomButtons(activePos.x, activePos.y, pinchJustStarted)) return;
     if (!isPinching) this.spectrumDragging = false;
     if (this.phase === 'DECORATING' && isPinching && !this.activeDrag) {
       let hue = this._hitTestSpectrumBar(pinchPos.x, pinchPos.y);
@@ -1643,12 +1731,17 @@ export class InteractionManager {
         this.phase = 'DECORATING';
         this.tree.setPullLift(0);
         this.tree.setReleaseBoost(0);
-        this.uiGroup.visible = true;
+        this.uiGroup.visible = !this.hideUI;      // 看賀卡時先不亮工具（card.js）
         this.uiRevealProgress = 0;
         this.vfx.emitRingPulse(this.tree.getTopPosition(), '#ffe492', 1.55, 26);
         this.layoutUI();
         this._syncHUD();
-        this._showHint('聖誕樹已喚醒！一手選色掛裝飾，另一手握拳轉手腕可旋轉樹體', 3600);
+        this._showHint(
+          this.pointerState?.source === 'mouse'
+            ? '聖誕樹已喚醒！從右邊拖裝飾上樹；按住空白處左右拖可以旋轉樹'
+            : '聖誕樹已喚醒！一手選色掛裝飾，另一手握拳轉手腕可旋轉樹體',
+          4200
+        );
       }
     }
 

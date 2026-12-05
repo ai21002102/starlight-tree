@@ -49,10 +49,58 @@
         </button>
         <button id="photo-btn" class="glass-btn" type="button" title="選自己的照片做成吊飾（照片不會上傳）">📷 放上照片</button>
         <input id="photo-input" type="file" accept="image/*" multiple hidden />
+        <button id="backdrop-btn" class="glass-btn" type="button" title="換背景">🌌 背景</button>
+        <button id="card-btn" class="glass-btn" type="button" title="把這棵樹做成一條可以寄給別人的連結">💌 做成賀卡</button>
         <button id="replay-btn" class="glass-btn" type="button">重播開場</button>
         <button id="clear-btn" class="glass-btn" type="button">清除裝飾</button>
       </div>
     </header>
+
+    <!-- 背景選單 -->
+    <div id="backdrop-panel" class="pop-panel">
+      <button id="backdrop-own" class="theme-pill" type="button">🖼 自己的圖…</button>
+      <div class="pop-note">自己的圖只留在這個分頁，不會上傳，也不會跟著賀卡走。</div>
+    </div>
+    <input id="backdrop-input" type="file" accept="image/*" hidden />
+
+    <!-- 做成賀卡 -->
+    <div id="card-modal" class="card-modal">
+      <div class="card-box">
+        <button id="card-close" class="card-x" type="button" aria-label="關閉">✕</button>
+        <h2>💌 把這棵樹寄給別人</h2>
+        <p class="card-lead">樹上的裝飾、樹的顏色、背景和你寫的話，會編進一條連結。對方點開就看得到樹長出來。</p>
+        <label>給誰<input id="card-to" type="text" maxlength="24" placeholder="收到的人（可以不填）" autocomplete="off" /></label>
+        <label>想說的話<textarea id="card-msg" maxlength="140" rows="3" placeholder="最多 140 個字"></textarea></label>
+        <label>署名<input id="card-from" type="text" maxlength="24" placeholder="你是誰（可以不填）" autocomplete="off" /></label>
+        <div class="card-row">
+          <button id="card-preview" class="glass-btn" type="button">👀 先預覽</button>
+          <button id="card-make" class="glass-btn glass-btn-primary" type="button">產生連結</button>
+        </div>
+        <div id="card-result" hidden>
+          <textarea id="card-link" rows="3" readonly></textarea>
+          <div class="card-row">
+            <button id="card-copy" class="glass-btn" type="button">複製連結</button>
+            <button id="card-share" class="glass-btn" type="button" hidden>分享…</button>
+          </div>
+          <p id="card-note" class="card-note"></p>
+        </div>
+        <p class="card-fine">連結裡只有佈置和你寫的字，沒有存到任何伺服器。放上的照片不會跟著走。</p>
+      </div>
+    </div>
+
+    <!-- 收到賀卡：字在樹的旁邊（窄螢幕在樹的下面），由一道星塵從樹頂的星星帶過來 -->
+    <div id="card-view" class="card-view" data-stage="opening">
+      <canvas id="card-fx"></canvas>
+      <div class="card-text">
+        <div id="card-view-to" class="card-view-to"></div>
+        <div id="card-view-msg" class="card-view-msg"></div>
+        <div id="card-view-from" class="card-view-from"></div>
+        <div class="card-row card-view-actions">
+          <button id="card-view-again" class="glass-btn" type="button">再看一次</button>
+          <button id="card-view-mine" class="glass-btn glass-btn-primary" type="button">我也來掛</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Intro Starlight Pull-Up Overlay (visible only before tree forms) -->
     <div id="intro-overlay" class="intro-overlay">

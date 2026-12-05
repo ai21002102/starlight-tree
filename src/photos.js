@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { registerOrnament, fixedMat, topRing } from './ornaments.js';
 import { TRAY_SETS, ALL_ORNAMENT_TYPES } from './constants.js';
+import { BAKED_PHOTOS } from './baked.js';
 
 const PER_TRAY = 6;
 let photoCount = 0;
@@ -40,6 +41,31 @@ function polaroid(mat, tex, isPreview) {
   g.add(topRing(0.255));
   g.rotation.z = (photoCount % 2 ? 1 : -1) * 0.05;       // 每張歪一點點，像真的夾上去的
   return g;
+}
+
+/** 寫進 custom.config.js 的照片：編號固定（baked-photo-1…），所以賀卡連結認得它們。 */
+export async function loadBakedPhotos(interaction) {
+  if (!BAKED_PHOTOS.length) return;
+  const added = [];
+  for (let i = 0; i < BAKED_PHOTOS.length; i++) {
+    let tex;
+    try {
+      const blob = await (await fetch(`${import.meta.env.BASE_URL}${BAKED_PHOTOS[i]}`)).blob();
+      tex = await toSquareTexture(blob);
+    } catch { continue; }
+    const typeDef = { id: `baked-photo-${i + 1}`, name: `相簿 ${i + 1}` };
+    registerOrnament(typeDef.id, { make: (mat, ctx) => polaroid(mat, tex, ctx.isPreview) });
+    let set = TRAY_SETS.filter((t) => t.id.startsWith('album-')).pop();
+    if (!set || set.types.length >= PER_TRAY) {
+      const n = TRAY_SETS.filter((t) => t.id.startsWith('album-')).length + 1;
+      set = { id: `album-${n}`, label: `📷 相簿${n > 1 ? ' ' + n : ''}`, types: [] };
+      TRAY_SETS.push(set);
+    }
+    set.types.push(typeDef);
+    ALL_ORNAMENT_TYPES.push(typeDef);
+    added.push(typeDef);
+  }
+  if (added.length) interaction.addOrnamentTypes(added);
 }
 
 export function setupPhotoButton(interaction, showHint) {

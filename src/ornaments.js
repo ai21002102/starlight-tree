@@ -304,6 +304,9 @@ const extraFactories = {};
 export function registerOrnament(type, def) {
   extraFactories[type] = def;
 }
+const BUILTIN_TYPES = ['bauble', 'star', 'bow', 'snowflake', 'bell', 'gift'];
+/** 這棵樹認不認得這種裝飾（賀卡裡可能有對方那邊才有的種類）。 */
+export const isKnownOrnament = (type) => BUILTIN_TYPES.includes(type) || !!extraFactories[type];
 
 function buildOrnamentMaterial(colorDef, isPreview = false) {
   if (isPreview) {

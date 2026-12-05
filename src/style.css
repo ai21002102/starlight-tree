@@ -836,3 +836,90 @@ body {
 /* 授權與來源的小連結 */
 .legal-link { font-size: 10.5px; color: rgba(200, 216, 245, 0.55); text-decoration: none; margin-left: 8px; pointer-events: auto; }
 .legal-link:hover { color: #fff; text-decoration: underline; }
+
+/* ==================== 背景（backdrop.js） ==================== */
+#backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+#backdrop > * { position: absolute; inset: 0; }
+#backdrop .bd-image { background-size: cover; background-position: center; opacity: 0; transition: opacity 0.6s ease; }
+#backdrop .bd-shade { opacity: 0; }
+#backdrop .bd-blob { opacity: 0; border-radius: 50%; filter: blur(70px); transition: opacity 0.8s ease; }
+#backdrop-fx { width: 100%; height: 100%; }
+
+#backdrop[data-kind='image'] .bd-image { opacity: 1; }
+/* 自己的圖通常很亮，壓一層暗角，樹和光點才看得清楚 */
+#backdrop[data-kind='image'] .bd-shade { opacity: 1; background: radial-gradient(circle at 50% 48%, rgba(4, 7, 14, 0.5) 0%, rgba(4, 7, 14, 0.72) 55%, rgba(2, 3, 8, 0.9) 100%); }
+
+#backdrop[data-kind='snow'] { background: linear-gradient(180deg, #060d1c 0%, #0a172e 55%, #10223f 100%); }
+
+#backdrop[data-kind='hearth'] { background: radial-gradient(circle at 50% 95%, #2e170b 0%, #170c08 45%, #0a0605 100%); }
+#backdrop[data-kind='hearth'] .bd-blob { opacity: 0.2; }
+#backdrop[data-kind='hearth'] .bd-a { inset: auto auto -18% 8%; width: 46vw; height: 46vw; background: #ff8a2a; animation: bd-flicker 3.4s ease-in-out infinite; }
+#backdrop[data-kind='hearth'] .bd-b { inset: auto 6% -22% auto; width: 40vw; height: 40vw; background: #ffb347; animation: bd-flicker 4.6s ease-in-out infinite reverse; }
+#backdrop[data-kind='hearth'] .bd-c { inset: 12% auto auto 62%; width: 18vw; height: 18vw; background: #ffd9a0; opacity: 0.06; }
+
+#backdrop[data-kind='aurora'] { background: linear-gradient(180deg, #030b12 0%, #06181d 55%, #081a16 100%); }
+#backdrop[data-kind='aurora'] .bd-blob { opacity: 0.2; border-radius: 40%; }
+#backdrop[data-kind='aurora'] .bd-a { inset: -10% auto auto -10%; width: 80vw; height: 38vh; background: #2dffb3; animation: bd-drift 16s ease-in-out infinite; }
+#backdrop[data-kind='aurora'] .bd-b { inset: 4% -15% auto auto; width: 70vw; height: 34vh; background: #7a5cff; animation: bd-drift 21s ease-in-out infinite reverse; }
+#backdrop[data-kind='aurora'] .bd-c { inset: 18% auto auto 20%; width: 60vw; height: 22vh; background: #3fd0ff; opacity: 0.12; animation: bd-drift 26s ease-in-out infinite; }
+
+@keyframes bd-flicker { 0%, 100% { transform: scale(1); opacity: 0.18; } 40% { transform: scale(1.06); opacity: 0.24; } 70% { transform: scale(0.97); opacity: 0.15; } }
+@keyframes bd-drift { 0%, 100% { transform: translateX(0) skewX(-8deg); } 50% { transform: translateX(12vw) skewX(10deg); } }
+@media (prefers-reduced-motion: reduce) { #backdrop .bd-blob { animation: none !important; } }
+
+.pop-panel { position: fixed; top: 64px; right: 18px; z-index: 44; display: none; flex-wrap: wrap; gap: 8px; max-width: 360px; padding: 12px; border-radius: 14px; background: rgba(10, 20, 40, 0.88); border: 1px solid var(--glass-border); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); pointer-events: auto; }
+.pop-panel.is-open { display: flex; }
+.pop-panel .pop-note { flex-basis: 100%; font-size: 11.5px; opacity: 0.7; line-height: 1.5; }
+
+/* ==================== 賀卡（card.js） ==================== */
+.card-modal { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(2, 5, 12, 0.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); pointer-events: auto; }
+.card-modal.is-open { display: flex; }
+.card-box { position: relative; width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; padding: 22px 22px 16px; border-radius: 18px; background: rgba(10, 20, 40, 0.94); border: 1px solid var(--glass-border); color: var(--text-main); display: flex; flex-direction: column; gap: 12px; }
+.card-box h2 { font-size: 17px; font-weight: 600; letter-spacing: 0.04em; }
+.card-lead, .card-fine, .card-note { font-size: 12px; line-height: 1.6; opacity: 0.75; }
+.card-note { color: #ffd98a; opacity: 1; }
+.card-box label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; opacity: 0.9; }
+.card-box input, .card-box textarea { font: inherit; font-size: 14px; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.06); color: var(--text-main); resize: none; user-select: text; -webkit-user-select: text; }
+.card-box input:focus, .card-box textarea:focus { outline: 1px solid rgba(246, 200, 68, 0.6); }
+#card-result { display: flex; flex-direction: column; gap: 10px; }
+#card-result[hidden] { display: none; }
+#card-link { font-size: 11.5px; word-break: break-all; opacity: 0.85; }
+.card-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.card-x { position: absolute; top: 10px; right: 12px; background: none; border: 0; color: var(--text-main); font-size: 16px; opacity: 0.6; cursor: pointer; padding: 6px; }
+
+.card-view { position: fixed; inset: 0; z-index: 50; display: none; pointer-events: auto; }
+.card-view.is-open { display: block; }
+#card-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* 字放在樹的旁邊，不壓在樹上；樹頂留給星星 */
+.card-text { position: absolute; left: 57%; right: 6%; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 26px; color: #fdf6e3; font-family: 'Songti TC', 'Noto Serif TC', 'Noto Serif CJK TC', 'Source Han Serif TC', 'PMingLiU', serif; text-shadow: 0 2px 16px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.6); }
+.card-view-to { font-size: clamp(22px, 2.4vw, 34px); letter-spacing: 0.18em; color: #ffe3a0; }
+.card-view-to::after { content: ''; display: block; width: 56px; height: 1px; margin-top: 18px; background: linear-gradient(90deg, rgba(255, 227, 160, 0.9), rgba(255, 227, 160, 0)); opacity: 0; transition: opacity 1.2s ease 0.4s; }
+.card-view[data-stage='message'] .card-view-to::after, .card-view[data-stage='writing'] .card-view-to::after { opacity: 1; }
+.card-view-msg { font-size: clamp(18px, 1.75vw, 26px); line-height: 2.1; letter-spacing: 0.08em; white-space: pre-wrap; word-break: break-word; }
+.card-view-from { font-size: clamp(15px, 1.3vw, 19px); letter-spacing: 0.14em; text-align: right; opacity: 0.9; }
+.card-view-to:empty, .card-view-msg:empty, .card-view-from:empty { display: none; }
+.card-text .ch { opacity: 0; filter: blur(4px); transition: opacity 0.5s ease, filter 0.7s ease, color 1.4s ease; color: #fff3c4; }
+.card-text .ch.on { opacity: 1; filter: none; color: inherit; }
+.card-view-actions { opacity: 0; transition: opacity 0.9s ease; font-family: 'PingFang TC', 'Noto Sans TC', sans-serif; margin-top: 6px; pointer-events: none; }
+.card-view[data-stage='message'] .card-view-actions { opacity: 1; pointer-events: auto; }
+
+/* 直的螢幕：樹縮小往上移，字放在樹的下面 */
+@media (max-aspect-ratio: 21/20) {
+  .card-text { left: 8%; right: 8%; top: 64.5%; bottom: auto; transform: none; gap: 12px; text-align: center; align-items: center; }
+  .card-view-to::after { margin: 12px auto 0; background: linear-gradient(90deg, rgba(255, 227, 160, 0), rgba(255, 227, 160, 0.9), rgba(255, 227, 160, 0)); }
+  .card-view-msg { font-size: 16px; line-height: 1.85; }
+  .card-view-from { align-self: flex-end; }
+}
+
+/* 看賀卡的時候把工具收起來，只留樹、背景和字 */
+body.card-viewing .top-actions, body.card-viewing .decorating-ui, body.card-viewing .dock-backdrops,
+body.card-viewing #scale-badge, body.card-viewing .status-pill, body.card-viewing .legal-link,
+body.card-viewing #camera-pip, body.card-viewing #hand-cursor, body.card-viewing #rotate-cursor, body.card-viewing .toast { display: none !important; }
+
+/* 背景太亮會讓樹變暗 → 預設背景也壓一層暗角，樹的位置最暗 */
+#backdrop[data-kind='snow'] .bd-shade,
+#backdrop[data-kind='hearth'] .bd-shade,
+#backdrop[data-kind='aurora'] .bd-shade { opacity: 1; background: radial-gradient(ellipse 46% 62% at 50% 50%, rgba(3, 6, 12, 0.62) 0%, rgba(3, 6, 12, 0.34) 60%, rgba(3, 6, 12, 0.12) 100%); }
+
+/* 手勢游標停在按鈕上（interaction.js 的 _hitTestDomButton） */
+.hand-hover { outline: 2px solid rgba(246, 200, 68, 0.9); outline-offset: 2px; background: rgba(246, 200, 68, 0.22) !important; }

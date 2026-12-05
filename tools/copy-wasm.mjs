@@ -16,4 +16,5 @@ import { copyFileSync } from 'node:fs';
 mkdirSync('public/legal', { recursive: true });
 for (const f of ['LICENSE', 'THIRD-PARTY.md']) if (existsSync(f)) copyFileSync(f, `public/legal/${f}${f === 'LICENSE' ? '.txt' : ''}`);
 if (existsSync('licenses')) cpSync('licenses', 'public/legal/licenses', { recursive: true });
+mkdirSync('public/legal/licenses', { recursive: true });   // 私人版沒有 licenses/ 資料夾，上一行不會建它
 if (existsSync('src/kit/LICENSE')) copyFileSync('src/kit/LICENSE', 'public/legal/licenses/open-source-hands-MIT.txt');
