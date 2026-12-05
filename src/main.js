@@ -35,7 +35,7 @@ function applyViewMode() {
   if (!narrow) document.body.classList.remove('menu-open');
 }
 applyViewMode();
-if (isNarrowScreen()) { const il = document.getElementById('intro-label'); if (il) il.textContent = '按住星光，往上拖'; }
+if (isNarrowScreen()) { const il = document.getElementById('intro-label'); if (il) il.textContent = '按住星光往上拖（開了鏡頭也可以用手捏住往上拉）'; }
 
 const renderer = new THREE.WebGLRenderer({
   antialias: true,

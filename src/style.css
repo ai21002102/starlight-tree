@@ -920,9 +920,9 @@ body.is-narrow .status-pill { display: none; }
 body.is-narrow .top-actions { position: fixed; top: calc(56px + env(safe-area-inset-top, 0px)); right: 10px; z-index: 46; display: none; flex-direction: column; align-items: stretch; gap: 6px; padding: 10px; border-radius: 14px; background: rgba(10, 20, 40, 0.94); border: 1px solid var(--glass-border); }
 body.is-narrow.menu-open .top-actions { display: flex; }
 body.is-narrow .top-actions .glass-btn { padding: 11px 16px; font-size: 14px; text-align: left; }
-/* 手勢是給電腦的：手機一隻手拿著、螢幕又小，用手指直接點和拖 */
-body.is-narrow #camera-btn, body.is-narrow #handedness-btn, body.is-narrow #camera-pip,
-body.is-narrow #hand-cursor, body.is-narrow #rotate-cursor { display: none !important; }
+/* 手機也能用手勢（鏡頭有權限會自己開）。照出自己的小視窗放右上、選單按鈕下面，直的，才看得到手抓了什麼 */
+body.is-narrow .camera-pip { top: calc(58px + env(safe-area-inset-top, 0px)); right: 10px; bottom: auto; width: 90px; height: 120px; border-radius: 12px; }
+body.is-narrow .pip-badge { left: 5px; bottom: 4px; padding: 1px 6px; font-size: 9px; }
 body.is-narrow .pop-panel { top: calc(56px + env(safe-area-inset-top, 0px)); left: 10px; right: 10px; max-width: none; }
 body.is-narrow .pop-panel .theme-pill { padding: 9px 12px; }
 /* 盤子變成下方兩條橫的底板；標題、名稱小字收掉 */

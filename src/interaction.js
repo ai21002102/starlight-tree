@@ -206,7 +206,7 @@ export class InteractionManager {
     const py = ny * window.innerHeight;
     const pad = 8;
     const list = document.querySelectorAll(
-      '.top-actions button, #backdrop-panel.is-open button, #card-modal.is-open button, #video-rec.is-open button'
+      '#menu-btn, .top-actions button, #backdrop-panel.is-open button, #card-modal.is-open button, #video-rec.is-open button'
     );
     for (const el of list) {
       if (el.disabled || el.hidden) continue;
@@ -1743,11 +1743,9 @@ export class InteractionManager {
         this.layoutUI();
         this._syncHUD();
         this._showHint(
-          this.narrow
-            ? '樹醒了！從下面拖裝飾到樹上；按住空白處左右拖可以轉樹'
-            : this.pointerState?.source === 'mouse'
-              ? '聖誕樹已喚醒！從右邊拖裝飾上樹；按住空白處左右拖可以旋轉樹'
-              : '聖誕樹已喚醒！一手選色掛裝飾，另一手握拳轉手腕可旋轉樹體',
+          this.pointerState?.source === 'mouse' || (this.narrow && !this.pointerState)
+            ? (this.narrow ? '樹醒了！從下面拖裝飾到樹上；按住空白處左右拖可以轉樹' : '聖誕樹已喚醒！從右邊拖裝飾上樹；按住空白處左右拖可以旋轉樹')
+            : '聖誕樹已喚醒！一手選色掛裝飾，另一手握拳轉手腕可旋轉樹體',
           4200
         );
       }
@@ -1900,7 +1898,7 @@ export class InteractionManager {
         this.dom.introLabel.textContent =
           pct >= 100 ? '放開雙指，喚醒星光聖誕樹！' : '繼續向上拉高星光…';
       } else {
-        this.dom.introLabel.textContent = isNarrowScreen() ? '按住星光，往上拖' : '用拇指與食指捏住星光向上拉（滑鼠亦可向上拖曳）';
+        this.dom.introLabel.textContent = isNarrowScreen() ? '按住星光往上拖（開了鏡頭也可以用手捏住往上拉）' : '用拇指與食指捏住星光向上拉（滑鼠亦可向上拖曳）';
       }
     }
   }
