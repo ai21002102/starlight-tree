@@ -907,3 +907,36 @@ body.card-viewing #camera-pip, body.card-viewing #hand-cursor, body.card-viewing
 .video-rec-actions { justify-content: center; }
 .video-rec-actions a { text-decoration: none; cursor: pointer; }
 .video-rec-actions [hidden] { display: none; }
+
+/* ==================== 窄螢幕（手機直拿）：body.is-narrow 由 main.js 依寬高比加上 ==================== */
+.menu-btn { display: none; pointer-events: auto; }
+body.is-narrow .menu-btn { display: inline-flex; align-items: center; padding: 9px 13px; font-size: 13px; }
+body.is-narrow .top-bar { top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; right: 10px; gap: 8px; align-items: flex-start; }
+body.is-narrow .brand-group { padding: 6px 11px; gap: 8px; }
+body.is-narrow .brand-star { font-size: 16px; }
+body.is-narrow .brand-title { font-size: 13px; }
+body.is-narrow .status-pill { display: none; }
+/* 右上那排按鈕變成選單：平常收著，按「☰ 選單」才出現 */
+body.is-narrow .top-actions { position: fixed; top: calc(56px + env(safe-area-inset-top, 0px)); right: 10px; z-index: 46; display: none; flex-direction: column; align-items: stretch; gap: 6px; padding: 10px; border-radius: 14px; background: rgba(10, 20, 40, 0.94); border: 1px solid var(--glass-border); }
+body.is-narrow.menu-open .top-actions { display: flex; }
+body.is-narrow .top-actions .glass-btn { padding: 11px 16px; font-size: 14px; text-align: left; }
+/* 手勢是給電腦的：手機一隻手拿著、螢幕又小，用手指直接點和拖 */
+body.is-narrow #camera-btn, body.is-narrow #handedness-btn, body.is-narrow #camera-pip,
+body.is-narrow #hand-cursor, body.is-narrow #rotate-cursor { display: none !important; }
+body.is-narrow .pop-panel { top: calc(56px + env(safe-area-inset-top, 0px)); left: 10px; right: 10px; max-width: none; }
+body.is-narrow .pop-panel .theme-pill { padding: 9px 12px; }
+/* 盤子變成下方兩條橫的底板；標題、名稱小字收掉 */
+body.is-narrow .side-dock { border-radius: 16px; }
+body.is-narrow .dock-header, body.is-narrow .dock-preview-badge, body.is-narrow .floating-labels,
+body.is-narrow .fairy-dust-tip, body.is-narrow .spectrum-label, body.is-narrow .theme-bar-title { display: none; }
+body.is-narrow .palette-spectrum-dock { width: 26px; padding: 8px 0; }
+body.is-narrow .trayset-nav { height: 40px; }
+body.is-narrow .fairy-dust-dock { padding: 0; align-items: stretch; }
+body.is-narrow .fairy-dust-btn { justify-content: center; padding: 8px 10px; font-size: 12.5px; }
+body.is-narrow .bottom-bar { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+body.is-narrow .tree-theme-bar { padding: 5px 8px; gap: 5px; }
+body.is-narrow .theme-pill { padding: 6px 10px; font-size: 12px; white-space: nowrap; }
+body.is-narrow .toast { max-width: calc(100vw - 32px); }
+/* iPhone 的輸入框字小於 16px 會自動放大整頁 */
+body.is-narrow .card-box input, body.is-narrow .card-box textarea { font-size: 16px; }
+body.is-narrow .video-rec-stage canvas, body.is-narrow .video-rec-stage video { height: min(62vh, calc((100vw - 32px) * 1.25)); }

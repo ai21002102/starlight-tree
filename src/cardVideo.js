@@ -3,6 +3,7 @@
 // 因為是在寄件人自己的分頁裡錄的，放上的照片吊飾和自己選的背景圖都會進影片。
 import { afterRender } from './frameHooks.js';
 import { getBackdrop, getBackdropImageUrl } from './backdrop.js';
+import { CAMERA_HOME } from './constants.js';
 
 const W = 1080, H = 1350, FPS = 30;
 const SERIF = `'Songti TC', 'Noto Serif TC', 'Noto Serif CJK TC', 'Source Han Serif TC', 'PMingLiU', serif`;
@@ -183,6 +184,13 @@ export function recordCardVideo(interaction, card, { stage, onProgress } = {}) {
   const cropX = (vw - cropW) / 2, cropY = (vh - cropH) / 2;
   const f = cropH / vh, toVideo = W / cropW;
 
+  // 錄的時候鏡頭一律回到正中（手機版平常把鏡頭往下移過，這裡的裁切是照「樹在畫面正中」算的）
+  const cam = interaction.camera;
+  const camSaved = cam.position.clone();
+  cam.position.set(0, CAMERA_HOME.y, CAMERA_HOME.z);
+  cam.lookAt(0, CAMERA_HOME.y, 0);
+  cam.updateMatrixWorld();
+
   // 記下現況，錄完還原
   const g = tree.group;
   const saved = { x: g.position.x, y: g.position.y, s: g.scale.x, rot: g.rotation.y, hideUI: interaction.hideUI, ui: interaction.uiGroup.visible };
@@ -195,6 +203,8 @@ export function recordCardVideo(interaction, card, { stage, onProgress } = {}) {
 
   const restore = () => {
     afterRender.delete(frame);
+    cam.position.copy(camSaved);
+    cam.lookAt(0, camSaved.y, 0);
     mine.forEach((o) => { o.visible = true; });
     g.position.x = saved.x; g.position.y = saved.y; g.scale.setScalar(saved.s); g.rotation.y = saved.rot;
     interaction.hideUI = saved.hideUI;

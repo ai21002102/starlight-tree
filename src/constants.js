@@ -222,6 +222,22 @@ export const INTERACTION_CONFIG = {
   introFormDurationSec: 1.55,
 };
 
+// 鏡頭的位置。直的螢幕（手機）把鏡頭往下、往後移：樹看起來變小、往上靠，下面空出來放裝飾盤與調色盤。
+// 動的是鏡頭不是樹，所以掛裝飾的計算、特效的位置全部不用改。
+export const CAMERA_HOME = { y: 0.1, z: 9.2 };
+export const CAMERA_NARROW = { y: -1.85, z: 13.3 };
+/** 直的螢幕才用窄版排法（寬高比小於 0.8，手機直拿與直放的平板）。 */
+export const isNarrowScreen = () => window.innerWidth / Math.max(1, window.innerHeight) < 0.8;
+// 窄版：裝飾一排六個，調色珠兩排各六顆，都在畫面下方
+export const UI_LAYOUT_NARROW = {
+  colsNx: [0.1, 0.26, 0.42, 0.58, 0.74, 0.9],
+  trayNy: 0.69,
+  swatchRowsNy: [0.795, 0.86],
+};
+
+/** 調色珠與裝飾盤所在的那個平面。窄版鏡頭退得比較遠，平面跟著往前挪，東西才不會變太小不好點。 */
+export const uiPlaneZ = () => (isNarrowScreen() ? CAMERA_NARROW.z - 7.0 : UI_LAYOUT.uiPlaneZ);
+
 export const UI_LAYOUT = {
   uiPlaneZ: 2.4,
   swatchColsNx: [0.058, 0.146],

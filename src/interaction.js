@@ -9,6 +9,9 @@ import {
   TREE_CONFIG,
   TREE_THEMES,
   UI_LAYOUT,
+  UI_LAYOUT_NARROW,
+  uiPlaneZ,
+  isNarrowScreen,
 } from './constants.js';
 import {
   createOrnamentMesh,
@@ -354,7 +357,7 @@ export class InteractionManager {
   /**
    * Maps normalized screen coordinates (nx in [0,1], ny in [0,1]) to exact 3D world point on zPlane.
    */
-  screenToPlane(nx, ny, zPlane = UI_LAYOUT.uiPlaneZ) {
+  screenToPlane(nx, ny, zPlane = uiPlaneZ()) {
     const dist = this.camera.position.z - zPlane;
     const halfH = Math.tan(THREE.MathUtils.degToRad(this.camera.fov * 0.5)) * dist;
     const halfW = halfH * this.camera.aspect;
@@ -381,46 +384,70 @@ export class InteractionManager {
   }
 
   layoutUI() {
+    const W = window.innerWidth, H = window.innerHeight;
+    const narrow = isNarrowScreen();
+    this.narrow = narrow;
     // Adapt horizontal margins gently on narrower screens so UI never collides with tree
-    const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    const aspect = W / Math.max(1, H);
     const swatchCols =
       aspect < 1.15 ? [0.056, 0.148] : aspect < 1.45 ? [0.058, 0.146] : UI_LAYOUT.swatchColsNx;
     const trayCols =
       aspect < 1.15 ? [0.808, 0.922] : aspect < 1.45 ? [0.818, 0.922] : UI_LAYOUT.trayColsNx;
+    const N = UI_LAYOUT_NARROW;
 
+    // 寬螢幕：調色珠兩欄在左、裝飾兩欄在右。窄螢幕（手機直拿）：都在下方，一排六個。
+    const place = (item, nx, ny, labelDy) => {
+      const worldPos = this.screenToPlane(nx, ny, uiPlaneZ());
+      item.basePos.copy(worldPos);
+      item.group.position.copy(worldPos);
+      const sp = this.worldToScreen(worldPos);
+      item.screenPos = sp;
+      if (item.labelEl) {
+        item.labelEl.style.left = `${sp.x}px`;
+        item.labelEl.style.top = `${sp.y + labelDy}px`;
+      }
+    };
     this.swatchItems.forEach((item, i) => {
-      const col = i % 2;
-      const row = Math.floor(i / 2);
-      const nx = swatchCols[col] ?? 0.08;
-      const ny = UI_LAYOUT.swatchRowsNy[row] ?? 0.5;
-      const worldPos = this.screenToPlane(nx, ny, UI_LAYOUT.uiPlaneZ);
-      item.basePos.copy(worldPos);
-      item.group.position.copy(worldPos);
-      const sp = this.worldToScreen(worldPos);
-      item.screenPos = sp;
-
-      if (item.labelEl) {
-        item.labelEl.style.left = `${sp.x}px`;
-        item.labelEl.style.top = `${sp.y + 25}px`;
-      }
+      if (narrow) place(item, N.colsNx[i % 6] ?? 0.5, N.swatchRowsNy[Math.floor(i / 6)] ?? 0.86, 25);
+      else place(item, swatchCols[i % 2] ?? 0.08, UI_LAYOUT.swatchRowsNy[Math.floor(i / 2)] ?? 0.5, 25);
     });
-
     this.trayItems.forEach((item, i) => {
-      const col = i % 2;
-      const row = Math.floor(i / 2);
-      const nx = trayCols[col] ?? 0.9;
-      const ny = UI_LAYOUT.trayRowsNy[row] ?? 0.5;
-      const worldPos = this.screenToPlane(nx, ny, UI_LAYOUT.uiPlaneZ);
-      item.basePos.copy(worldPos);
-      item.group.position.copy(worldPos);
-      const sp = this.worldToScreen(worldPos);
-      item.screenPos = sp;
-
-      if (item.labelEl) {
-        item.labelEl.style.left = `${sp.x}px`;
-        item.labelEl.style.top = `${sp.y + 44}px`;
-      }
+      if (narrow) place(item, N.colsNx[i % 6] ?? 0.5, N.trayNy, 44);
+      else place(item, trayCols[i % 2] ?? 0.9, UI_LAYOUT.trayRowsNy[Math.floor(i / 2)] ?? 0.5, 44);
     });
+
+    const box = (items) => {
+      const xs = items.map((it) => it.screenPos.x), ys = items.map((it) => it.screenPos.y);
+      return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+    };
+    const setRect = (el, left, top, width, height) => {
+      if (!el) return;
+      el.style.left = `${left}px`; el.style.top = `${top}px`;
+      el.style.width = width == null ? '' : `${width}px`;
+      el.style.height = height == null ? '' : `${height}px`;
+    };
+    const nav = document.getElementById('trayset-nav');
+
+    if (narrow) {
+      // ---- 窄版：玻璃底板貼著兩排東西，換盤箭頭與亮粉鈕在裝飾那排的正上方，彩虹條立在左邊緣
+      if (this.trayItems.length) {
+        const b = box(this.trayItems);
+        const top = b.y0 - 40;
+        setRect(this.dom.rightDock, 8, top, W - 16, b.y1 - b.y0 + 80);
+        setRect(nav, 10, top - 46, Math.round(W * 0.54), null);
+        setRect(this.dom.fairyDustDock, Math.round(W * 0.58), top - 44, Math.round(W * 0.42) - 10, null);
+      }
+      if (this.swatchItems.length) {
+        const b = box(this.swatchItems);
+        setRect(this.dom.leftDock, 8, b.y0 - 26, W - 16, b.y1 - b.y0 + 52);
+      }
+      if (this.dom.paletteSpectrumDock) {
+        this.dom.paletteSpectrumDock.style.left = '6px';
+        this.dom.paletteSpectrumDock.style.top = `${Math.round(H * 0.16)}px`;
+        this.dom.paletteSpectrumDock.style.height = `${Math.round(H * 0.36)}px`;
+      }
+      return;
+    }
 
     // Align glass backdrop panels cleanly to the 3D items
     if (this.swatchItems.length && this.dom.leftDock) {
@@ -432,17 +459,10 @@ export class InteractionManager {
       const dockWidth = Math.max(142, rightEdge - leftEdge);
       const dockTop = Math.max(72, topLeft.y - 78);
       const dockHeight = bottomLast.y - topLeft.y + 186;
+      setRect(this.dom.leftDock, leftEdge, dockTop, dockWidth, dockHeight);
 
-      this.dom.leftDock.style.left = `${leftEdge}px`;
-      this.dom.leftDock.style.top = `${dockTop}px`;
-      this.dom.leftDock.style.width = `${dockWidth}px`;
-      this.dom.leftDock.style.height = `${dockHeight}px`;
-
-      // Position continuous rainbow spectrum bar neatly inside the bottom of the Left Artist Palette!
+      // 自由調色的彩虹條：立在調色盤右邊的直條，跟調色盤一樣高、比較粗，捏住之後手偏出去也不會斷。
       if (this.dom.paletteSpectrumDock) {
-        // 自由調色的彩虹條：
-        // 原本是調色盤底下一條 14px 高、一百多 px 寬的橫條，手一抖就跳很多色。
-        // 改成立在調色盤右邊的直條：跟調色盤一樣高（約四倍長）、比較粗，捏住之後手偏出去也不會斷。
         this.dom.paletteSpectrumDock.style.left = `${leftEdge + dockWidth + 10}px`;
         this.dom.paletteSpectrumDock.style.top = `${dockTop + 8}px`;
         this.dom.paletteSpectrumDock.style.height = `${Math.max(180, dockHeight - 16)}px`;
@@ -453,28 +473,14 @@ export class InteractionManager {
       const topRight = this.trayItems[1]?.screenPos || topLeft;
       const bottomLast = this.trayItems[this.trayItems.length - 1].screenPos;
       const leftEdge = Math.max(18, topLeft.x - 48);
-      const rightEdge = Math.min(window.innerWidth - 18, topRight.x + 48);
+      const rightEdge = Math.min(W - 18, topRight.x + 48);
       const dockWidth = Math.max(184, rightEdge - leftEdge);
       const dockTop = Math.max(72, topLeft.y - 102);
       const dockHeight = bottomLast.y - topLeft.y + 228;
-
-      this.dom.rightDock.style.left = `${leftEdge}px`;
-      this.dom.rightDock.style.top = `${dockTop}px`;
-      this.dom.rightDock.style.width = `${dockWidth}px`;
-      this.dom.rightDock.style.height = `${dockHeight}px`;
-      const nav = document.getElementById('trayset-nav');      // 換盤箭頭貼在面板正上方
-      if (nav) {
-        nav.style.left = `${leftEdge}px`;
-        nav.style.width = `${dockWidth}px`;
-        nav.style.top = `${Math.max(58, dockTop - 54)}px`;
-      }
-
+      setRect(this.dom.rightDock, leftEdge, dockTop, dockWidth, dockHeight);
+      setRect(nav, leftEdge, Math.max(58, dockTop - 54), dockWidth, null);   // 換盤箭頭貼在面板正上方
       // Position Fairy Dust magic tool button cleanly inside the bottom of the right dock!
-      if (this.dom.fairyDustDock) {
-        this.dom.fairyDustDock.style.left = `${leftEdge}px`;
-        this.dom.fairyDustDock.style.top = `${bottomLast.y + 66}px`;
-        this.dom.fairyDustDock.style.width = `${dockWidth}px`;
-      }
+      setRect(this.dom.fairyDustDock, leftEdge, bottomLast.y + 66, dockWidth, null);
     }
   }
 
@@ -667,7 +673,7 @@ export class InteractionManager {
     if (nowMs - this.lastDustEmitMs < minInterval) return;
     this.lastDustEmitMs = nowMs;
 
-    const worldOrigin = this.screenToPlane(nx, ny, UI_LAYOUT.uiPlaneZ - 0.35);
+    const worldOrigin = this.screenToPlane(nx, ny, uiPlaneZ() - 0.35);
     const ndc = new THREE.Vector2(nx * 2 - 1, -(ny * 2 - 1));
     this.raycaster.setFromCamera(ndc, this.camera);
     const hits = this.raycaster.intersectObjects(this.tree.getSurfaceColliders(), false);
@@ -1441,7 +1447,7 @@ export class InteractionManager {
       if (this.fairyDustMode) {
         this.setFairyDustMode(false);
       }
-      const worldPos = this.screenToPlane(nx, ny, UI_LAYOUT.uiPlaneZ);
+      const worldPos = this.screenToPlane(nx, ny, uiPlaneZ());
       const mesh = createOrnamentMesh(tray.typeDef.id, this.selectedColor, {
         isPreview: false,
         includeHitProxy: true,
@@ -1558,7 +1564,7 @@ export class InteractionManager {
     }
 
     // Target 3D position for the held ornament following thumb-index midpoint
-    const targetZ = placement ? placement.position.z + 0.58 : UI_LAYOUT.uiPlaneZ;
+    const targetZ = placement ? placement.position.z + 0.58 : uiPlaneZ();
     const targetWorld = this.screenToPlane(nx, ny, targetZ);
 
     if (immediate) {
@@ -1737,9 +1743,11 @@ export class InteractionManager {
         this.layoutUI();
         this._syncHUD();
         this._showHint(
-          this.pointerState?.source === 'mouse'
-            ? '聖誕樹已喚醒！從右邊拖裝飾上樹；按住空白處左右拖可以旋轉樹'
-            : '聖誕樹已喚醒！一手選色掛裝飾，另一手握拳轉手腕可旋轉樹體',
+          this.narrow
+            ? '樹醒了！從下面拖裝飾到樹上；按住空白處左右拖可以轉樹'
+            : this.pointerState?.source === 'mouse'
+              ? '聖誕樹已喚醒！從右邊拖裝飾上樹；按住空白處左右拖可以旋轉樹'
+              : '聖誕樹已喚醒！一手選色掛裝飾，另一手握拳轉手腕可旋轉樹體',
           4200
         );
       }
@@ -1892,7 +1900,7 @@ export class InteractionManager {
         this.dom.introLabel.textContent =
           pct >= 100 ? '放開雙指，喚醒星光聖誕樹！' : '繼續向上拉高星光…';
       } else {
-        this.dom.introLabel.textContent = '用拇指與食指捏住星光向上拉（滑鼠亦可向上拖曳）';
+        this.dom.introLabel.textContent = isNarrowScreen() ? '按住星光，往上拖' : '用拇指與食指捏住星光向上拉（滑鼠亦可向上拖曳）';
       }
     }
   }

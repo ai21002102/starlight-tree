@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { TREE_THEMES } from './constants.js';
+import { TREE_THEMES, CAMERA_HOME, CAMERA_NARROW, isNarrowScreen } from './constants.js';
 import './extras.js';
 import { loadBakedPhotos, setupPhotoButton } from './photos.js';
 import { setupBackdropUI } from './backdrop.js';
@@ -26,8 +26,16 @@ const camera = new THREE.PerspectiveCamera(
   60
 );
 // Keep camera looking straight horizontally at (0, 0.1, 0) so UI plane maps 1:1 to screen
-camera.position.set(0, 0.1, 9.2);
-camera.lookAt(0, 0.1, 0);
+function applyViewMode() {
+  const narrow = isNarrowScreen();
+  const c = narrow ? CAMERA_NARROW : CAMERA_HOME;
+  camera.position.set(0, c.y, c.z);
+  camera.lookAt(0, c.y, 0);
+  document.body.classList.toggle('is-narrow', narrow);
+  if (!narrow) document.body.classList.remove('menu-open');
+}
+applyViewMode();
+if (isNarrowScreen()) { const il = document.getElementById('intro-label'); if (il) il.textContent = '按住星光，往上拖'; }
 
 const renderer = new THREE.WebGLRenderer({
   antialias: true,
@@ -205,6 +213,17 @@ dom.handednessBtn.addEventListener('click', (e) => {
   handTracker.refreshStatusLabel();
 });
 
+// 窄螢幕：右上那排按鈕收進「☰」選單，點了任何一顆就收起來
+document.getElementById('menu-btn')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  document.body.classList.toggle('menu-open');
+});
+// 用捕獲階段聽：每顆按鈕自己都會 stopPropagation，等冒泡上來就聽不到了
+document.querySelector('.top-actions')?.addEventListener('click', () => document.body.classList.remove('menu-open'), true);
+document.addEventListener('pointerdown', (e) => {
+  if (!e.target.closest('.top-actions, #menu-btn')) document.body.classList.remove('menu-open');
+});
+
 // 換盤。裝飾盤上方的 ◀ ▶（滑鼠點；用手捏的那條路在 interaction.js 的 _hitTestTrayArrows）。
 for (const [id, dir] of [['trayset-prev', -1], ['trayset-next', 1]]) {
   document.getElementById(id)?.addEventListener('click', (e) => {
@@ -289,6 +308,7 @@ window.addEventListener('pointercancel', (e) => {
 // ==================== RESIZE & RENDER LOOP ====================
 
 window.addEventListener('resize', () => {
+  applyViewMode();
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);

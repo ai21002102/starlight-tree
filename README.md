@@ -3,7 +3,7 @@
 用一隻手在空中裝飾一棵由光點組成的 3D 聖誕樹。開鏡頭、捏住星光往上拉，樹就長出來；再捏起裝飾掛上去。
 沒有鏡頭也可以用滑鼠玩。
 
-**▶ 線上試玩：<https://ai21002102.github.io/starlight-tree/>**（用電腦的 Chrome、Edge 或 Safari 開；不用安裝）
+**▶ 線上試玩：<https://ai21002102.github.io/starlight-tree/>**（不用安裝。電腦可以用手勢或滑鼠；手機直拿用手指點和拖，沒有手勢鏡頭）
 
 *A 3D Christmas tree made of light that you decorate in mid-air with hand gestures (or a mouse). Runs entirely in your browser.* **[Try it live](https://ai21002102.github.io/starlight-tree/).**
 
@@ -22,6 +22,7 @@
 | 💌 做成賀卡 | 把整棵樹和一句話錄成一支可以傳給別人的影片 |
 | 用手捏右上角的按鈕 | 換背景、清除、重播都可以不碰滑鼠 |
 | 滑鼠：按住空白處左右拖 | 旋轉樹 |
+| 手機：用手指 | 從下方的盤子拖裝飾到樹上、按住空白處左右拖轉樹；右上「☰ 選單」裡有照片、背景、賀卡 |
 
 內建兩盤裝飾：球飾、星星、蝴蝶結、雪花、聖誕鈴、小禮物；拐杖糖、聖誕襪、薑餅人、花圈、愛心、雪人。
 
