@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>星光聖誕樹</title>
+    <script type="module" crossorigin src="./assets/index-CABrHAYN.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-ztBXKH31.css">
+  </head>
+  <body>
+    <!-- Frosted dock backdrops BEHIND transparent WebGL canvas so 3D orbs & ornaments stay razor sharp -->
+    <div id="dock-backdrops" class="dock-backdrops">
+      <aside id="left-dock" class="side-dock left-dock">
+        <div class="dock-header">調色盤</div>
+        <div class="dock-preview-badge">
+          <span id="palette-color-dot" class="preview-dot"></span>
+          <span id="palette-color-name">銀白</span>
+        </div>
+      </aside>
+      <aside id="right-dock" class="side-dock right-dock">
+        <div class="dock-header">裝飾盤</div>
+        <div class="dock-preview-badge">
+          <span id="selected-color-dot" class="preview-dot"></span>
+          <span id="selected-color-name">銀白</span>
+        </div>
+      </aside>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <!-- Top minimal HUD bar -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <span class="brand-star">✦</span>
+        <div>
+          <h1 class="brand-title">星光聖誕樹</h1>
+          <a class="legal-link" href="./legal/THIRD-PARTY.md" target="_blank" rel="noopener" title="用到的開源元件與授權">授權與來源</a>
+          <div class="status-pill">
+            <span id="status-dot" class="status-dot" data-state="stopped"></span>
+            <span id="status-text">滑鼠模式可用（正在準備手勢鏡頭…）</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="camera-btn" class="glass-btn glass-btn-primary" type="button">
+          開啟手勢鏡頭
+        </button>
+        <button id="handedness-btn" class="glass-btn" type="button" title="切換裝飾手與旋樹手">
+          右手裝飾 ⇄ 左手
+        </button>
+        <button id="photo-btn" class="glass-btn" type="button" title="選自己的照片做成吊飾（照片不會上傳）">📷 放上照片</button>
+        <input id="photo-input" type="file" accept="image/*" multiple hidden />
+        <button id="backdrop-btn" class="glass-btn" type="button" title="換背景">🌌 背景</button>
+        <button id="card-btn" class="glass-btn" type="button" title="把這棵樹錄成一支可以傳給別人的影片">💌 做成賀卡</button>
+        <button id="replay-btn" class="glass-btn" type="button">重播開場</button>
+        <button id="clear-btn" class="glass-btn" type="button">清除裝飾</button>
+      </div>
+    </header>
+
+    <!-- 背景選單 -->
+    <div id="backdrop-panel" class="pop-panel">
+      <button id="backdrop-own" class="theme-pill" type="button">🖼 自己的圖…</button>
+      <div class="pop-note">自己的圖只留在這個分頁，不會上傳。做成影片賀卡時會錄進去。</div>
+    </div>
+    <input id="backdrop-input" type="file" accept="image/*" hidden />
+
+    <!-- 做成賀卡 -->
+    <div id="card-modal" class="card-modal">
+      <div class="card-box">
+        <button id="card-close" class="card-x" type="button" aria-label="關閉">✕</button>
+        <h2>💌 把這棵樹做成賀卡</h2>
+        <p class="card-lead">把這棵樹和你寫的話錄成一支十秒左右的直式影片（4:5、沒有聲音）。存下來，想傳給誰就傳給誰。</p>
+        <label>給誰<input id="card-to" type="text" maxlength="24" placeholder="收到的人（可以不填）" autocomplete="off" /></label>
+        <label>想說的話<textarea id="card-msg" maxlength="140" rows="3" placeholder="最多 140 個字"></textarea></label>
+        <label>署名<input id="card-from" type="text" maxlength="24" placeholder="你是誰（可以不填）" autocomplete="off" /></label>
+        <div class="card-row">
+          <button id="card-video" class="glass-btn glass-btn-primary" type="button">🎬 錄成影片</button>
+        </div>
+        <p class="card-fine">影片是在你的瀏覽器裡錄的，沒有上傳到任何地方。放上的照片和自己選的背景都會在影片裡。</p>
+      </div>
+    </div>
+
+    <!-- 影片賀卡：錄的時候看得到正在錄的畫面，錄完在這裡試看、存檔 -->
+    <div id="video-rec" class="video-rec">
+      <div class="video-rec-box">
+        <div id="video-rec-stage" class="video-rec-stage"></div>
+        <p id="video-rec-status" class="video-rec-status"></p>
+        <div class="card-row video-rec-actions">
+          <button id="video-rec-cancel" class="glass-btn" type="button">取消</button>
+          <a id="video-rec-save" class="glass-btn glass-btn-primary" hidden>⬇️ 存檔</a>
+          <button id="video-rec-share" class="glass-btn" type="button" hidden>分享…</button>
+          <button id="video-rec-done" class="glass-btn" type="button" hidden>關閉</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Intro Starlight Pull-Up Overlay (visible only before tree forms) -->
+    <div id="intro-overlay" class="intro-overlay">
+      <div id="intro-orb-hint" class="intro-orb-hint">
+        <div class="intro-pull-track">
+          <div id="intro-progress-fill" class="intro-progress-fill"></div>
+        </div>
+        <div class="intro-chevron">↑</div>
+      </div>
+      <div id="intro-label" class="intro-label">
+        用拇指與食指捏住星光向上拉（滑鼠亦可向上拖曳）
+      </div>
+    </div>
+
+    <!-- Decorating Phase HUD (revealed smoothly AFTER the tree forms) -->
+    <div id="decorating-ui" class="decorating-ui">
+      <div id="swatch-labels" class="floating-labels"></div>
+      <div id="tray-labels" class="floating-labels"></div>
+
+      <!-- Continuous Artist Rainbow Spectrum Bar (at bottom of Left Palette) -->
+      <div id="palette-spectrum-dock" class="palette-spectrum-dock">
+        <div class="spectrum-label">自由調色</div>
+        <div id="hue-spectrum-bar" class="hue-spectrum-bar" title="拖曳或捏合選取任意顏色">
+          <div id="spectrum-thumb" class="spectrum-thumb"></div>
+        </div>
+      </div>
+
+      <!-- 換盤箭頭（滑鼠點、或用手捏住它）。要放在這一層才點得到，放在右邊面板裡會被畫布蓋住。 -->
+      <div id="trayset-nav" class="trayset-nav">
+        <button id="trayset-prev" class="trayset-arrow trayset-arrow-prev" type="button" title="上一盤">◀</button>
+        <div id="trayset-name" class="trayset-name"></div>
+        <button id="trayset-next" class="trayset-arrow trayset-arrow-next" type="button" title="下一盤">▶</button>
+      </div>
+
+      <!-- Fairy Dust Magic Sprinkle Tool (positioned neatly at bottom of Right Dock) -->
+      <div id="fairy-dust-dock" class="fairy-dust-dock">
+        <button id="fairy-dust-btn" class="fairy-dust-btn" type="button">
+          <span class="fairy-spark">✨</span>
+          <span>仙子亮粉</span>
+        </button>
+        <div class="fairy-dust-tip">撮鹽 🤌 搓指或點此灑粉</div>
+      </div>
+
+      <!-- Bottom independent Tree Color Theme Switcher -->
+      <footer class="bottom-bar">
+        <div id="tree-theme-bar" class="tree-theme-bar">
+          <span class="theme-bar-title">樹體色系</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Hand / Pinch Luminous Cursor -->
+    <div id="hand-cursor" class="hand-cursor">
+      <div class="cursor-ring"></div>
+      <div class="cursor-core"></div>
+      <span id="cursor-target-tag" class="cursor-target-tag"></span>
+    </div>
+
+    <!-- Second-Hand Grab & Wrist-Twist Tree Rotation Cursor -->
+    <div id="rotate-cursor" class="rotate-cursor">
+      <div class="rotate-ring"></div>
+      <span class="rotate-glyph">↻</span>
+    </div>
+
+    <!-- Compact Mirrored Webcam PiP with Hand Skeleton -->
+    <div id="camera-pip" class="camera-pip">
+      <video id="webcam-video" playsinline muted></video>
+      <canvas id="hand-canvas"></canvas>
+      <span class="pip-badge">手勢視窗</span>
+    </div>
+
+    <!-- Live Ornament Scale Indicator (Two-hand pinch zoom / mouse wheel) -->
+    <div id="scale-badge" class="scale-badge">1.00×</div>
+
+    <!-- Subtle contextual feedback toast -->
+    <div id="toast" class="toast"></div>
+
+  </body>
+</html>
