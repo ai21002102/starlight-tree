@@ -1,6 +1,5 @@
 // 賀卡：把這棵樹錄成一支 4:5 的影片檔（cardVideo.js），存下來想傳給誰就傳給誰。
 // 全程在這個分頁裡完成，沒有伺服器、沒有上傳。照片吊飾和自己選的背景圖都會進影片。
-// （12-05 以前還有「連結賀卡」：把佈置編進網址。影片能帶照片和背景、也不用架站，所以拿掉了。）
 import { pickMime, recordCardVideo } from './cardVideo.js';
 
 const LIMITS = { to: 24, from: 24, msg: 140 };

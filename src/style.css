@@ -884,7 +884,7 @@ body {
 .card-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .card-x { position: absolute; top: 10px; right: 12px; background: none; border: 0; color: var(--text-main); font-size: 16px; opacity: 0.6; cursor: pointer; padding: 6px; }
 
-/* 看賀卡的時候把工具收起來，只留樹、背景和字 */
+/* 錄影片賀卡的時候把工具收起來 */
 body.card-viewing .top-actions, body.card-viewing .decorating-ui, body.card-viewing .dock-backdrops,
 body.card-viewing #scale-badge, body.card-viewing .status-pill, body.card-viewing .legal-link,
 body.card-viewing #camera-pip, body.card-viewing #hand-cursor, body.card-viewing #rotate-cursor, body.card-viewing .toast { display: none !important; }

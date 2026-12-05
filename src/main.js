@@ -217,8 +217,6 @@ setupPhotoButton(interaction, (msg) => interaction._showHint(msg, 2600));
 setupBackdropUI(scene, (msg) => interaction._showHint(msg, 3200));
 setupCardUI(interaction);
 loadBakedPhotos(interaction);
-// 以前的連結賀卡（#card=…）已經拿掉；有人拿舊連結來，就當一般打開，把 # 清掉
-if (location.hash.startsWith('#card=')) history.replaceState(null, '', location.pathname + location.search);
 
 dom.clearBtn.addEventListener('click', (e) => {
   e.stopPropagation();

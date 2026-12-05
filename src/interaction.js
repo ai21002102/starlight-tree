@@ -705,7 +705,7 @@ export class InteractionManager {
     this._showHint('已清除所有裝飾與仙子粉', 1500);
   }
 
-  /** 賀卡用：把樹上每個裝飾的種類、顏色、位置交出去（位置是相對於樹的，樹轉了也不變）。 */
+  /** 把樹上每個裝飾的種類、顏色、位置交出去（目前沒有介面在用，留給想自己做存檔／讀檔的人）（位置是相對於樹的，樹轉了也不變）。 */
   exportOrnaments() {
     return this.placedOrnaments.map((orn) => ({
       type: orn.userData.type,
@@ -717,7 +717,7 @@ export class InteractionManager {
     }));
   }
 
-  /** 賀卡用：照清單把裝飾掛回樹上，一個一個跳出來。回傳實際掛上的數量。 */
+  /** 照清單把裝飾掛回樹上（搭配 exportOrnaments），一個一個跳出來。回傳實際掛上的數量。 */
   importOrnaments(list, staggerMs = 140) {
     let n = 0;
     for (const item of list) {
@@ -741,7 +741,7 @@ export class InteractionManager {
     return n;
   }
 
-  /** 賀卡用：不用拉，讓星光自己聚成樹。 */
+  /** 不用拉，讓星光自己聚成樹（測試與自動展示用）。 */
   autoBloom() {
     if (this.phase !== 'INTRO_SCATTERED') return false;
     this.phase = 'INTRO_FORMING';
@@ -1731,7 +1731,7 @@ export class InteractionManager {
         this.phase = 'DECORATING';
         this.tree.setPullLift(0);
         this.tree.setReleaseBoost(0);
-        this.uiGroup.visible = !this.hideUI;      // 看賀卡時先不亮工具（card.js）
+        this.uiGroup.visible = !this.hideUI;      // 錄影片賀卡時先不亮工具（cardVideo.js）
         this.uiRevealProgress = 0;
         this.vfx.emitRingPulse(this.tree.getTopPosition(), '#ffe492', 1.55, 26);
         this.layoutUI();

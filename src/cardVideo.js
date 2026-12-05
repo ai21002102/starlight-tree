@@ -1,6 +1,6 @@
 // 影片賀卡：把賀卡錄成一支 4:5 的影片檔。全程在這個分頁裡完成，沒有任何東西上傳。
 // 做法：另開一張 1080×1350 的畫布，每一格把「背景 → 樹（從 WebGL 畫布裁中間一塊）→ 星塵 → 字」畫上去，交給瀏覽器的 MediaRecorder 錄。
-// 因為是在寄件人自己的分頁裡錄的，放上的照片吊飾和自己選的背景圖都會進影片（連結賀卡帶不走的那兩樣）。
+// 因為是在寄件人自己的分頁裡錄的，放上的照片吊飾和自己選的背景圖都會進影片。
 import { afterRender } from './frameHooks.js';
 import { getBackdrop, getBackdropImageUrl } from './backdrop.js';
 
