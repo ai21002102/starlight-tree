@@ -4,7 +4,8 @@ import { TREE_THEMES } from './constants.js';
 import './extras.js';
 import { loadBakedPhotos, setupPhotoButton } from './photos.js';
 import { setupBackdropUI } from './backdrop.js';
-import { cardFromLocation, playCard, setupCardUI } from './card.js';
+import { setupCardUI } from './card.js';
+import { afterRender } from './frameHooks.js';
 import { FairyDustSystem } from './fairyDust.js';
 import { HandTracker } from './handTracker.js';
 import { InteractionManager } from './interaction.js';
@@ -215,11 +216,9 @@ interaction._paintTraySetName();
 setupPhotoButton(interaction, (msg) => interaction._showHint(msg, 2600));
 setupBackdropUI(scene, (msg) => interaction._showHint(msg, 3200));
 setupCardUI(interaction);
-// 連結裡帶著賀卡就播給他看；相簿照片要先載好，賀卡裡才認得
-loadBakedPhotos(interaction).finally(() => {
-  const card = cardFromLocation();
-  if (card) playCard(interaction, card);
-});
+loadBakedPhotos(interaction);
+// 以前的連結賀卡（#card=…）已經拿掉；有人拿舊連結來，就當一般打開，把 # 清掉
+if (location.hash.startsWith('#card=')) history.replaceState(null, '', location.pathname + location.search);
 
 dom.clearBtn.addEventListener('click', (e) => {
   e.stopPropagation();
@@ -237,7 +236,7 @@ let mouseDown = false;
 
 function isEventOnControl(e) {
   return !!e.target.closest(
-    'button, .top-bar, #camera-pip, #tree-theme-bar, #fairy-dust-dock, #palette-spectrum-dock, #trayset-nav, #backdrop-panel, #card-modal, #card-view'
+    'button, .top-bar, #camera-pip, #tree-theme-bar, #fairy-dust-dock, #palette-spectrum-dock, #trayset-nav, #backdrop-panel, #card-modal, #video-rec'
   );
 }
 
@@ -316,6 +315,7 @@ function animate(nowMs) {
   interaction.update(dt, elapsed, nowMs);
 
   renderer.render(scene, camera);
+  for (const fn of afterRender) fn(nowMs);
 }
 
 requestAnimationFrame(animate);

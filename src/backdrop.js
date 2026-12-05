@@ -71,8 +71,12 @@ export function setBackdrop(id, { imageUrl } = {}) {
 }
 
 export const getBackdrop = () => current;
-/** 能不能跟著賀卡走：預設的四種與寫進 custom.config.js 的可以，分頁裡臨時選的圖不行。 */
-export const isShareableBackdrop = (id = current) => id !== 'custom';
+/** 現在這張背景如果是圖（自己選的或寫進設定的），回傳它的網址；不是圖就回 null。影片賀卡要把它畫進去。 */
+export const getBackdropImageUrl = () => {
+  if (current === 'custom') return customUrl;
+  const def = BACKDROPS.find((b) => b.id === current);
+  return def?.image ? `${import.meta.env.BASE_URL}${def.image}` : null;
+};
 
 export function setupBackdropUI(scene, showHint) {
   sceneRef = scene;
@@ -95,7 +99,7 @@ export function setupBackdropUI(scene, showHint) {
     if (!file) return;
     setBackdrop('custom', { imageUrl: URL.createObjectURL(file) });
     paint();
-    showHint?.('背景換成你的圖了。圖只留在這個分頁裡，不會上傳，也不會跟著賀卡走');
+    showHint?.('背景換成你的圖了。圖只留在這個分頁裡，不會上傳；做成影片賀卡時會錄進去');
   });
   btn.addEventListener('click', (e) => { e.stopPropagation(); panel.classList.toggle('is-open'); paint(); });
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#backdrop-panel, #backdrop-btn')) panel.classList.remove('is-open'); });

@@ -881,35 +881,8 @@ body {
 .card-box label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; opacity: 0.9; }
 .card-box input, .card-box textarea { font: inherit; font-size: 14px; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.06); color: var(--text-main); resize: none; user-select: text; -webkit-user-select: text; }
 .card-box input:focus, .card-box textarea:focus { outline: 1px solid rgba(246, 200, 68, 0.6); }
-#card-result { display: flex; flex-direction: column; gap: 10px; }
-#card-result[hidden] { display: none; }
-#card-link { font-size: 11.5px; word-break: break-all; opacity: 0.85; }
 .card-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .card-x { position: absolute; top: 10px; right: 12px; background: none; border: 0; color: var(--text-main); font-size: 16px; opacity: 0.6; cursor: pointer; padding: 6px; }
-
-.card-view { position: fixed; inset: 0; z-index: 50; display: none; pointer-events: auto; }
-.card-view.is-open { display: block; }
-#card-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-/* 字放在樹的旁邊，不壓在樹上；樹頂留給星星 */
-.card-text { position: absolute; left: 57%; right: 6%; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 26px; color: #fdf6e3; font-family: 'Songti TC', 'Noto Serif TC', 'Noto Serif CJK TC', 'Source Han Serif TC', 'PMingLiU', serif; text-shadow: 0 2px 16px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.6); }
-.card-view-to { font-size: clamp(22px, 2.4vw, 34px); letter-spacing: 0.18em; color: #ffe3a0; }
-.card-view-to::after { content: ''; display: block; width: 56px; height: 1px; margin-top: 18px; background: linear-gradient(90deg, rgba(255, 227, 160, 0.9), rgba(255, 227, 160, 0)); opacity: 0; transition: opacity 1.2s ease 0.4s; }
-.card-view[data-stage='message'] .card-view-to::after, .card-view[data-stage='writing'] .card-view-to::after { opacity: 1; }
-.card-view-msg { font-size: clamp(18px, 1.75vw, 26px); line-height: 2.1; letter-spacing: 0.08em; white-space: pre-wrap; word-break: break-word; }
-.card-view-from { font-size: clamp(15px, 1.3vw, 19px); letter-spacing: 0.14em; text-align: right; opacity: 0.9; }
-.card-view-to:empty, .card-view-msg:empty, .card-view-from:empty { display: none; }
-.card-text .ch { opacity: 0; filter: blur(4px); transition: opacity 0.5s ease, filter 0.7s ease, color 1.4s ease; color: #fff3c4; }
-.card-text .ch.on { opacity: 1; filter: none; color: inherit; }
-.card-view-actions { opacity: 0; transition: opacity 0.9s ease; font-family: 'PingFang TC', 'Noto Sans TC', sans-serif; margin-top: 6px; pointer-events: none; }
-.card-view[data-stage='message'] .card-view-actions { opacity: 1; pointer-events: auto; }
-
-/* 直的螢幕：樹縮小往上移，字放在樹的下面 */
-@media (max-aspect-ratio: 21/20) {
-  .card-text { left: 8%; right: 8%; top: 64.5%; bottom: auto; transform: none; gap: 12px; text-align: center; align-items: center; }
-  .card-view-to::after { margin: 12px auto 0; background: linear-gradient(90deg, rgba(255, 227, 160, 0), rgba(255, 227, 160, 0.9), rgba(255, 227, 160, 0)); }
-  .card-view-msg { font-size: 16px; line-height: 1.85; }
-  .card-view-from { align-self: flex-end; }
-}
 
 /* 看賀卡的時候把工具收起來，只留樹、背景和字 */
 body.card-viewing .top-actions, body.card-viewing .decorating-ui, body.card-viewing .dock-backdrops,
@@ -923,3 +896,14 @@ body.card-viewing #camera-pip, body.card-viewing #hand-cursor, body.card-viewing
 
 /* 手勢游標停在按鈕上（interaction.js 的 _hitTestDomButton） */
 .hand-hover { outline: 2px solid rgba(246, 200, 68, 0.9); outline-offset: 2px; background: rgba(246, 200, 68, 0.22) !important; }
+
+/* ==================== 影片賀卡（cardVideo.js） ==================== */
+.video-rec { position: fixed; inset: 0; z-index: 70; display: none; align-items: center; justify-content: center; background: rgba(2, 4, 10, 0.94); pointer-events: auto; }
+.video-rec.is-open { display: flex; }
+.video-rec-box { display: flex; flex-direction: column; align-items: center; gap: 12px; max-height: 100vh; padding: 16px; }
+.video-rec-stage { display: flex; justify-content: center; }
+.video-rec-stage canvas, .video-rec-stage video { height: min(72vh, calc((100vw - 32px) * 1.25)); aspect-ratio: 4 / 5; border-radius: 14px; border: 1px solid var(--glass-border); background: #000; }
+.video-rec-status { font-size: 12.5px; line-height: 1.6; opacity: 0.85; text-align: center; max-width: 420px; }
+.video-rec-actions { justify-content: center; }
+.video-rec-actions a { text-decoration: none; cursor: pointer; }
+.video-rec-actions [hidden] { display: none; }

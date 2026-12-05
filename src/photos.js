@@ -43,7 +43,7 @@ function polaroid(mat, tex, isPreview) {
   return g;
 }
 
-/** 寫進 custom.config.js 的照片：編號固定（baked-photo-1…），所以賀卡連結認得它們。 */
+/** 寫進 custom.config.js 的照片：編號固定（baked-photo-1…）。 */
 export async function loadBakedPhotos(interaction) {
   if (!BAKED_PHOTOS.length) return;
   const added = [];

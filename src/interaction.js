@@ -203,7 +203,7 @@ export class InteractionManager {
     const py = ny * window.innerHeight;
     const pad = 8;
     const list = document.querySelectorAll(
-      '.top-actions button, #backdrop-panel.is-open button, #card-view.is-open[data-stage="message"] button, #card-modal.is-open button'
+      '.top-actions button, #backdrop-panel.is-open button, #card-modal.is-open button, #video-rec.is-open button'
     );
     for (const el of list) {
       if (el.disabled || el.hidden) continue;
