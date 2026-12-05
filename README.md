@@ -3,7 +3,9 @@
 用一隻手在空中裝飾一棵由光點組成的 3D 聖誕樹。開鏡頭、捏住星光往上拉，樹就長出來；再捏起裝飾掛上去。
 沒有鏡頭也可以用滑鼠玩。
 
-*A 3D Christmas tree made of light that you decorate in mid-air with hand gestures (or a mouse). Runs entirely in your browser.*
+**▶ 線上試玩：<https://ai21002102.github.io/starlight-tree/>**（用電腦的 Chrome、Edge 或 Safari 開；不用安裝）
+
+*A 3D Christmas tree made of light that you decorate in mid-air with hand gestures (or a mouse). Runs entirely in your browser.* **[Try it live](https://ai21002102.github.io/starlight-tree/).**
 
 ## 怎麼玩
 
